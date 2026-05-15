@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор вашей реальной пенсии</title>
+<style>
+:root {
+  --navy: #1a2b4a;
+  --navy-light: #243756;
+  --gold: #d4af37;
+  --gold-soft: #e8c969;
+  --cream: #f5f1e8;
+  --paper: #faf6e9;
+  --grey: #5a5a5a;
+  --grey-light: #8a8a8a;
+  --border: #d4ccb4;
+  --red: #c8553d;
+  --green: #5a7a4a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--cream);
+  color: var(--navy);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 44px;
+  font-weight: bold;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  font-size: 18px;
+  color: var(--navy-light);
+  line-height: 1.5;
+  margin-bottom: 32px;
+  max-width: 640px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 40px 0;
+  position: relative;
+}
+.divider::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 60px;
+  height: 3px;
+  background: var(--gold);
+}
+
+.intro {
+  background: var(--paper);
+  border-left: 4px solid var(--gold);
+  padding: 20px 24px;
+  margin-bottom: 40px;
+  font-style: italic;
+  color: var(--navy-light);
+  font-size: 16px;
+}
+
+.field-group {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  border-radius: 2px;
+}
+.field-label {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+.field-hint {
+  font-size: 13px;
+  color: var(--grey-light);
+  margin-bottom: 14px;
+}
+
+.input-with-unit {
+  position: relative;
+}
+.input-with-unit input {
+  width: 100%;
+  padding: 14px 50px 14px 16px;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--cream);
+  color: var(--navy);
+  outline: none;
+  font-weight: bold;
+  transition: border-color 0.2s, background 0.2s;
+}
+.input-with-unit input::placeholder {
+  color: var(--grey-light);
+  font-weight: normal;
+}
+.input-with-unit input:focus {
+  border-color: var(--gold);
+  background: white;
+}
+.input-with-unit .unit {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--grey-light);
+  font-size: 18px;
+  pointer-events: none;
+  font-weight: bold;
+}
+
+/* Two-column layout for age + stage */
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 500px) {
+  .row-2 { grid-template-columns: 1fr; }
+}
+
+.gender-row {
+  display: flex;
+  gap: 8px;
+}
+.gender-btn {
+  flex: 1;
+  padding: 12px 12px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  color: var(--navy);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.gender-btn:hover { border-color: var(--gold); }
+.gender-btn.active {
+  background: var(--navy);
+  color: var(--gold);
+  border-color: var(--navy);
+  font-weight: bold;
+}
+
+.calc-btn {
+  width: 100%;
+  margin-top: 28px;
+  padding: 18px 32px;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  background: var(--navy);
+  color: var(--gold);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.calc-btn:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--navy);
+}
+.calc-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============ RESULT ============ */
+.result {
+  display: none;
+  margin-top: 56px;
+  animation: fadeUp 0.6s ease-out;
+}
+.result.show { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.hero-result {
+  margin-bottom: 36px;
+}
+.big-number {
+  font-size: 72px;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.big-number .currency {
+  font-size: 44px;
+  color: var(--gold);
+  margin-left: 4px;
+}
+.big-caption {
+  font-size: 17px;
+  color: var(--grey);
+  line-height: 1.4;
+}
+
+/* Mode toggle inside results */
+.mode-tabs {
+  display: flex;
+  margin: 24px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mode-tab {
+  padding: 14px 20px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  color: var(--grey);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-tab:hover { color: var(--navy); }
+.mode-tab.active {
+  color: var(--navy);
+  border-bottom-color: var(--gold);
+  font-weight: bold;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.metric-card {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 2px;
+}
+.metric-card .m-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--grey);
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.metric-card .m-value {
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--navy);
+  line-height: 1.2;
+}
+@media (max-width: 500px) {
+  .metrics-grid { grid-template-columns: 1fr; }
+}
+
+/* Reality check block */
+.reality-block {
+  background: var(--navy);
+  color: white;
+  padding: 28px 24px;
+  margin-bottom: 32px;
+  border-left: 4px solid var(--gold);
+}
+.reality-block .r-label {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+.reality-block .r-value {
+  font-size: 26px;
+  font-weight: bold;
+  color: white;
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+.reality-block .r-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+.reality-block .r-text b { color: var(--gold); }
+
+/* Comparison block */
+.compare-block {
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  padding: 28px;
+  margin-bottom: 36px;
+  border-radius: 2px;
+}
+.compare-block h3 {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+.compare-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.4);
+  font-size: 16px;
+}
+.compare-line:last-child {
+  border-bottom: none;
+  font-weight: bold;
+  padding-top: 14px;
+  border-top: 2px solid var(--navy);
+  color: var(--navy);
+  margin-top: 4px;
+  font-size: 17px;
+}
+.compare-line .label { color: var(--navy-light); }
+.compare-line .value { font-weight: bold; color: var(--navy); }
+
+/* Verdict */
+.verdict {
+  background: white;
+  border: 2px solid var(--navy);
+  padding: 28px;
+  margin: 36px 0;
+}
+.verdict-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--navy);
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+.verdict-body {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--navy);
+}
+.verdict-body b { color: var(--navy); }
+
+/* CTA */
+.cta-block {
+  margin-top: 48px;
+  padding: 32px;
+  background: var(--navy);
+  color: var(--cream);
+  text-align: center;
+  border-radius: 2px;
+}
+.cta-block h3 {
+  font-size: 22px;
+  margin-bottom: 12px;
+  color: var(--gold);
+}
+.cta-block p {
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.cta-button {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 16px 36px;
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  border-radius: 2px;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cta-button:hover {
+  background: white;
+  color: var(--navy);
+  transform: translateY(-1px);
+}
+
+.disclaimer {
+  margin-top: 40px;
+  padding: 16px 20px;
+  background: rgba(212, 175, 55, 0.06);
+  border-left: 2px solid var(--gold);
+  font-size: 13px;
+  color: var(--grey);
+  line-height: 1.5;
+}
+.disclaimer b { color: var(--navy); }
+
+@media (max-width: 600px) {
+  .wrap { padding: 32px 16px 64px; }
+  h1 { font-size: 30px; }
+  .lede { font-size: 16px; }
+  .big-number { font-size: 52px; }
+  .big-number .currency { font-size: 32px; }
+}
+
+.reset-btn {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 8px 16px;
+  background: transparent;
+  color: var(--grey);
+  border: 1px solid var(--border);
+  font-family: Georgia, serif;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.reset-btn:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="eyebrow">Калькулятор</div>
+  <h1>Какая у вас<br>будет пенсия</h1>
+  <p class="lede">Реальный расчёт по формуле Социального фонда России на основе действующих коэффициентов 2026 года. Без приукрашиваний, без занижений — только государственная математика.</p>
+
+  <div class="intro">
+    Введите официальную зарплату, возраст и стаж. На выходе — конкретная цифра, которую вам начислит государство. И цифра, в которой будет ваша реальная покупательная способность через годы.
+  </div>
+
+  <!-- ============ FORM ============ -->
+  <div class="field-group">
+    <div class="field-label">Ваша официальная зарплата</div>
+    <div class="field-hint">Сумма, с которой работодатель платит взносы в Социальный фонд («белая» зарплата). До вычета НДФЛ</div>
+    <div class="input-with-unit">
+      <input type="text" id="salary" placeholder="например, 80 000" inputmode="numeric" autocomplete="off">
+      <span class="unit">₽</span>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-label">Ваш пол</div>
+    <div class="field-hint">От этого зависит возраст выхода на пенсию</div>
+    <div class="gender-row">
+      <button class="gender-btn" data-gender="female">Женщина</button>
+      <button class="gender-btn" data-gender="male">Мужчина</button>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="field-group">
+      <div class="field-label">Текущий возраст</div>
+      <div class="field-hint">Полных лет</div>
+      <div class="input-with-unit">
+        <input type="text" id="age" placeholder="35" inputmode="numeric" autocomplete="off">
+        <span class="unit">лет</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Текущий стаж</div>
+      <div class="field-hint">Сколько лет уже работаете официально</div>
+      <div class="input-with-unit">
+        <input type="text" id="stage" placeholder="10" inputmode="numeric" autocomplete="off">
+        <span class="unit">лет</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn" id="calcBtn" disabled>Посчитать пенсию</button>
+
+  <!-- ============ RESULT ============ -->
+  <div class="result" id="result">
+
+    <div class="divider"></div>
+
+    <div class="result-eyebrow">Ваша будущая пенсия</div>
+    <div class="hero-result">
+      <div class="big-number"><span id="pensionMain">0</span> <span class="currency">₽/мес</span></div>
+      <div class="big-caption" id="pensionCaption">— столько вам начислит государство</div>
+    </div>
+
+    <!-- Mode tabs -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="real">В сегодняшних рублях</button>
+      <button class="mode-tab" data-mode="nominal">В будущих рублях</button>
+    </div>
+
+    <div id="modeExplain" style="font-size: 14px; color: var(--grey); margin-bottom: 24px; padding: 12px 16px; background: rgba(212,175,55,0.06); border-left: 2px solid var(--gold);">
+      <b style="color: var(--navy);">В сегодняшних рублях</b> — это пенсия в покупательной способности 2026 года. То есть «вот столько товаров и услуг по нынешним ценам вы сможете купить». Самый честный способ её представить.
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="m-label">Возраст выхода</div>
+        <div class="m-value" id="retireAge">— лет</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">До пенсии осталось</div>
+        <div class="m-value" id="yearsLeft">— лет</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">Накопите баллов</div>
+        <div class="m-value" id="totalPoints">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-label">Общий стаж</div>
+        <div class="m-value" id="totalStage">— лет</div>
+      </div>
+    </div>
+
+    <!-- Reality check -->
+    <div class="reality-block">
+      <div class="r-label">Что это значит на практике</div>
+      <div class="r-value" id="realityValue">—</div>
+      <div class="r-text" id="realityText">—</div>
+    </div>
+
+    <!-- Comparison -->
+    <div class="compare-block">
+      <h3>Откуда взялись эти цифры</h3>
+      <div id="compareLines"></div>
+    </div>
+
+    <!-- Verdict -->
+    <div class="verdict">
+      <div class="verdict-title">Что с этим делать</div>
+      <div class="verdict-body" id="verdictText"></div>
+    </div>
+
+    <div class="cta-block">
+      <h3>Государственная пенсия не вытянет</h3>
+      <p>Сейчас средняя пенсия в России — около 27 000 ₽. Прожить на эти деньги уже непросто, а через 15–20 лет покупательная способность будет ещё ниже. Расчёт сверху показывает: ждать комфортной жизни от государства — не вариант.</p>
+      <p style="margin-top: 16px;">Нормальная пенсия — это то, что вы создаёте себе сами. Капитал, который работает и платит вам ежемесячно, как зарплата. На интенсиве по облигациям 19 мая разберём, как собрать такой портфель пошагово — с конкретными бумагами, под любую сумму.</p>
+      <a href="https://romanov-invest.getcourse.ru/intensive_obl" class="cta-button">Иду на интенсив</a>
+    </div>
+
+    <button class="reset-btn" onclick="resetCalc()">Пересчитать заново</button>
+
+    <div class="disclaimer">
+      <b>Методика расчёта.</b> Формула Социального фонда России: страховая пенсия = фиксированная выплата + (ИПК × стоимость 1 балла). На 2026 год: фиксированная выплата — 9 584,69 ₽, стоимость 1 балла — 156,76 ₽. Максимум баллов в год — 10 (при зарплате 248 250 ₽/мес и выше). Расчёт баллов: (годовая зарплата ÷ 2 979 000) × 10. Минимум для получения страховой пенсии: 30 баллов + 15 лет стажа, иначе назначается социальная пенсия по достижении 63 (Ж) / 68 (М) лет. Возраст выхода — после реформы 2019 г.: 60 (Ж) / 65 (М). Перевод в сегодняшние рубли — по среднегодовой инфляции 7% (среднее за последние 10 лет в РФ). Калькулятор предполагает, что зарплата индексируется на уровень инфляции — это упрощение. Реальная пенсия может отличаться из-за индексаций, льгот, дополнительных периодов стажа (декрет, армия и т.д.).
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// КОНСТАНТЫ ПЕНСИОННОЙ СИСТЕМЫ РФ НА 2026
+// ============================================
+const POINT_VALUE = 156.76;          // Стоимость 1 балла в 2026, ₽
+const FIXED_PAYMENT = 9584.69;        // Фиксированная выплата в 2026, ₽/мес
+const MAX_BASE_YEAR = 2979000;        // Предельная база взносов 2026, ₽/год
+const RETIRE_AGE_F = 60;              // Возраст выхода женщин (после реформы 2019)
+const RETIRE_AGE_M = 65;              // Возраст выхода мужчин
+const ANNUAL_INFLATION = 0.07;        // Среднегодовая инфляция в РФ (~7%)
+const ANNUAL_INDEXATION = 0.076;      // Индексация пенсий (соответствует инфляции последних лет)
+
+// State
+let selectedGender = null;
+
+// ============================================
+// FORMATTING
+// ============================================
+function rawNumber(str) {
+  return parseInt((str || '').replace(/\s/g, '').replace(/[^\d]/g, '')) || 0;
+}
+function formatWithSpaces(num) {
+  if (num === 0 || isNaN(num)) return '';
+  return num.toLocaleString('ru-RU').replace(/,/g, ' ').replace(/\u00a0/g, ' ');
+}
+function fmt(num) {
+  return formatWithSpaces(Math.round(num));
+}
+
+const salaryInput = document.getElementById('salary');
+const ageInput = document.getElementById('age');
+const stageInput = document.getElementById('stage');
+const calcBtn = document.getElementById('calcBtn');
+
+function attachLiveFormatting(input) {
+  input.addEventListener('input', (e) => {
+    const cursorPos = e.target.selectionStart;
+    const oldValue = e.target.value;
+    const num = rawNumber(oldValue);
+    const newValue = num === 0 ? '' : formatWithSpaces(num);
+    e.target.value = newValue;
+    
+    const oldSpaces = (oldValue.substring(0, cursorPos).match(/\s/g) || []).length;
+    const newSpaces = (newValue.substring(0, cursorPos).match(/\s/g) || []).length;
+    const offset = newSpaces - oldSpaces;
+    const newPos = Math.max(0, cursorPos + offset);
+    e.target.setSelectionRange(newPos, newPos);
+    
+    checkValidity();
+  });
+}
+
+attachLiveFormatting(salaryInput);
+attachLiveFormatting(ageInput);
+attachLiveFormatting(stageInput);
+
+// Gender buttons
+document.querySelectorAll('.gender-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedGender = btn.dataset.gender;
+    checkValidity();
+  });
+});
+
+function checkValidity() {
+  const salary = rawNumber(salaryInput.value);
+  const age = rawNumber(ageInput.value);
+  const stage = rawNumber(stageInput.value);
+  calcBtn.disabled = !(salary > 0 && age > 0 && age < 100 && stage >= 0 && stage < 60 && selectedGender);
+}
+
+// Mode tabs
+let displayMode = 'real';
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    displayMode = tab.dataset.mode;
+    updateMainDisplay();
+  });
+});
+
+// State for re-rendering
+let calcState = null;
+
+// ============================================
+// CALCULATION
+// ============================================
+function calculate() {
+  const salary = rawNumber(salaryInput.value);
+  const age = rawNumber(ageInput.value);
+  const stage = rawNumber(stageInput.value);
+  if (salary <= 0 || age <= 0 || !selectedGender) return;
+
+  const retireAge = selectedGender === 'female' ? RETIRE_AGE_F : RETIRE_AGE_M;
+  const yearsLeft = Math.max(0, retireAge - age);
+  const totalStage = stage + yearsLeft;
+
+  // Annual salary
+  const annualSalary = salary * 12;
+
+  // Points per year (capped at 10)
+  let pointsPerYear = (annualSalary / MAX_BASE_YEAR) * 10;
+  if (pointsPerYear > 10) pointsPerYear = 10;
+
+  // Approximate total points: current points already + future points
+  // Assume past years had similar (slightly lower) salary — simple model
+  // For honesty: assume current pointsPerYear was earned each past year too
+  const totalPoints = pointsPerYear * totalStage;
+
+  // Pension in 2026 rubles (nominal as if retiring today with these points)
+  const pensionNominal2026 = FIXED_PAYMENT + totalPoints * POINT_VALUE;
+
+  // Pension in FUTURE rubles (when actually retiring)
+  // Both point value and fixed payment indexed at ~7.6%/year
+  const indexFactor = Math.pow(1 + ANNUAL_INDEXATION, yearsLeft);
+  const pensionFuture = pensionNominal2026 * indexFactor;
+
+  // Pension in TODAY'S real rubles (purchasing power)
+  // pensionFuture / (1 + inflation)^yearsLeft
+  const inflationFactor = Math.pow(1 + ANNUAL_INFLATION, yearsLeft);
+  const pensionRealToday = pensionFuture / inflationFactor;
+  // Since indexation ≈ inflation, this is roughly equal to pensionNominal2026
+  // But we keep separately for honesty
+
+  // Future salary (to put pension in context)
+  const futureSalary = salary * inflationFactor;
+
+  // Replacement ratio
+  const replacementRatio = (pensionFuture / futureSalary) * 100;
+
+  // Check if eligible for страховая пенсия (need 30 points + 15 years)
+  const eligible = totalPoints >= 30 && totalStage >= 15;
+
+  calcState = {
+    salary, age, stage, gender: selectedGender,
+    retireAge, yearsLeft, totalStage, pointsPerYear, totalPoints,
+    pensionNominal2026, pensionFuture, pensionRealToday,
+    futureSalary, replacementRatio, eligible,
+    annualSalary
+  };
+
+  renderResult();
+  document.getElementById('result').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function updateMainDisplay() {
+  if (!calcState) return;
+  const main = document.getElementById('pensionMain');
+  const caption = document.getElementById('pensionCaption');
+  const modeExplain = document.getElementById('modeExplain');
+
+  if (displayMode === 'real') {
+    main.textContent = fmt(calcState.pensionRealToday);
+    if (calcState.yearsLeft > 0) {
+      caption.innerHTML = `— такая пенсия в <b>покупательной способности 2026 года</b>, через ${calcState.yearsLeft} ${getYearWord(calcState.yearsLeft)}`;
+    } else {
+      caption.textContent = `— столько вам начислят прямо сейчас`;
+    }
+    modeExplain.innerHTML = `<b style="color: var(--navy);">В сегодняшних рублях</b> — это пенсия в покупательной способности 2026 года. То есть «вот столько товаров и услуг по нынешним ценам вы сможете купить». Самый честный способ её представить.`;
+  } else {
+    main.textContent = fmt(calcState.pensionFuture);
+    if (calcState.yearsLeft > 0) {
+      caption.innerHTML = `— такая пенсия будет <b>в номинальных рублях</b> через ${calcState.yearsLeft} ${getYearWord(calcState.yearsLeft)}`;
+    } else {
+      caption.textContent = `— столько вам начислят прямо сейчас`;
+    }
+    modeExplain.innerHTML = `<b style="color: var(--navy);">В будущих рублях</b> — это номинальная цифра, которую вы увидите на пенсионной карте через ${calcState.yearsLeft} лет. Выглядит больше, но покупать на эту сумму вы сможете столько же, сколько на цифру из вкладки «в сегодняшних рублях».`;
+  }
+}
+
+function getYearWord(n) {
+  const lastDigit = n % 10;
+  const lastTwo = n % 100;
+  if (lastTwo >= 11 && lastTwo <= 14) return 'лет';
+  if (lastDigit === 1) return 'год';
+  if (lastDigit >= 2 && lastDigit <= 4) return 'года';
+  return 'лет';
+}
+
+function renderResult() {
+  const s = calcState;
+
+  // Top metrics
+  document.getElementById('retireAge').textContent = s.retireAge + ' ' + getYearWord(s.retireAge);
+  document.getElementById('yearsLeft').textContent = s.yearsLeft + ' ' + getYearWord(s.yearsLeft);
+  document.getElementById('totalPoints').textContent = Math.round(s.totalPoints * 10) / 10;
+  document.getElementById('totalStage').textContent = s.totalStage + ' ' + getYearWord(s.totalStage);
+
+  // Main display
+  updateMainDisplay();
+
+  // Reality block
+  const realValue = s.pensionRealToday;
+  const realityValue = document.getElementById('realityValue');
+  const realityText = document.getElementById('realityText');
+
+  if (!s.eligible) {
+    realityValue.textContent = 'Вам грозит социальная пенсия';
+    realityText.innerHTML = `При вашем стаже (${s.totalStage} ${getYearWord(s.totalStage)}) и накопленных баллах (${Math.round(s.totalPoints * 10) / 10}) вы не достигаете минимума для страховой пенсии — нужно <b>30 баллов и 15 лет стажа</b>. Это значит, что государство назначит вам только социальную пенсию — около <b>15 000 ₽/мес в сегодняшних рублях</b>. И выходить вы будете не в ${s.retireAge}, а на 5 лет позже — в ${selectedGender === 'female' ? 63 : 68}.`;
+  } else {
+    const ratio = (realValue / s.salary) * 100;
+    realityValue.innerHTML = `Это <b style="color: var(--gold);">${Math.round(ratio)}%</b> от вашей текущей зарплаты`;
+    
+    let ratioText = '';
+    if (ratio < 20) {
+      ratioText = `Это очень мало. После выхода на пенсию вам придётся жить на <b>пятую часть</b> того, что вы зарабатываете сейчас. Падение уровня жизни будет резким.`;
+    } else if (ratio < 30) {
+      ratioText = `Это меньше трети от вашей текущей зарплаты. Тот уровень жизни, к которому вы привыкли, поддерживать не получится без дополнительного источника дохода.`;
+    } else if (ratio < 40) {
+      ratioText = `Чуть больше трети — это лучше среднего, но всё равно ощутимое снижение уровня жизни. Без дополнительных источников дохода придётся сильно экономить.`;
+    } else {
+      ratioText = `Около половины текущей зарплаты — это неплохо по российским меркам, но всё ещё ниже комфортного уровня.`;
+    }
+    
+    realityText.innerHTML = `${ratioText}<br><br>Для сравнения: эксперты считают комфортным коэффициент замещения <b style="color: var(--gold);">не ниже 70%</b> — то есть пенсия должна быть минимум 70% от зарплаты, к которой вы привыкли. У большинства россиян получается 20-30%.`;
+  }
+
+  // Comparison block
+  const compareLines = document.getElementById('compareLines');
+  compareLines.innerHTML = `
+    <div class="compare-line">
+      <span class="label">Баллов в год при вашей зарплате</span>
+      <span class="value">${(Math.round(s.pointsPerYear * 100) / 100).toString().replace('.', ',')} ${s.pointsPerYear >= 10 ? '(максимум)' : ''}</span>
+    </div>
+    <div class="compare-line">
+      <span class="label">За ${s.totalStage} ${getYearWord(s.totalStage)} стажа</span>
+      <span class="value">${Math.round(s.totalPoints * 10) / 10} баллов</span>
+    </div>
+    <div class="compare-line">
+      <span class="label">Стоимость 1 балла в 2026</span>
+      <span class="value">156,76 ₽</span>
+    </div>
+    <div class="compare-line">
+      <span class="label">${Math.round(s.totalPoints * 10) / 10} × 156,76 ₽</span>
+      <span class="value">${fmt(s.totalPoints * POINT_VALUE)} ₽</span>
+    </div>
+    <div class="compare-line">
+      <span class="label">+ фиксированная выплата</span>
+      <span class="value">9 584,69 ₽</span>
+    </div>
+    <div class="compare-line">
+      <span class="label">Итого пенсия (в рублях 2026)</span>
+      <span class="value">${fmt(s.pensionNominal2026)} ₽/мес</span>
+    </div>
+  `;
+
+  // Verdict
+  const verdictEl = document.getElementById('verdictText');
+  let verdictHTML = '';
+
+  const monthlyShortfall = Math.max(0, s.salary * 0.7 - s.pensionRealToday);
+
+  if (s.yearsLeft > 25) {
+    verdictHTML = `
+      У вас впереди ещё ${s.yearsLeft} ${getYearWord(s.yearsLeft)} до пенсии. Это <b>хорошая новость</b> — время на вашей стороне.<br><br>
+      Чтобы выйти на привычный уровень жизни (70% от зарплаты), государственной пенсии не хватит примерно <b>${fmt(monthlyShortfall)} ₽/мес в сегодняшних деньгах</b>. Эту разницу нужно создать себе самостоятельно — через капитал, который будет работать и приносить вам ежемесячный доход.<br><br>
+      На длинной дистанции лучше всего справляются инструменты с предсказуемой доходностью — облигации с купонными выплатами. Они дают стабильный поток, который можно реинвестировать и за счёт сложного процента кратно нарастить капитал к пенсии.
+    `;
+  } else if (s.yearsLeft > 10) {
+    verdictHTML = `
+      У вас впереди ${s.yearsLeft} ${getYearWord(s.yearsLeft)} до пенсии. Это <b>ещё достаточно времени</b>, чтобы создать себе финансовую подушку.<br><br>
+      Чтобы выйти на привычный уровень жизни, государственной пенсии не хватит примерно <b>${fmt(monthlyShortfall)} ₽/мес в сегодняшних деньгах</b>. Эту разницу нужно закрыть капиталом, который сам будет приносить вам доход каждый месяц.<br><br>
+      Самый понятный инструмент для этой задачи — облигации. Доходность фиксируется при покупке, купоны капают по графику, риск низкий. Чем раньше начать, тем меньше нужно откладывать каждый месяц.
+    `;
+  } else if (s.yearsLeft > 0) {
+    verdictHTML = `
+      До пенсии осталось ${s.yearsLeft} ${getYearWord(s.yearsLeft)}. Времени мало, но кое-что ещё можно сделать.<br><br>
+      Государственной пенсии для привычного уровня жизни не хватит примерно <b>${fmt(monthlyShortfall)} ₽/мес в сегодняшних деньгах</b>. На таком коротком горизонте обычные накопления уже не успеют дать эффект — нужно ставить деньги в инструменты, которые сами генерируют ежемесячный доход.<br><br>
+      Облигации именно такие. Купили — получаете купоны каждый месяц, к пенсии добавляется ещё один стабильный источник дохода. Главное — не сидеть на месте и не откладывать решение.
+    `;
+  } else {
+    verdictHTML = `
+      Вы уже в пенсионном возрасте или близко к нему. Главное сейчас — <b>не дать накоплениям тратиться быстрее, чем они генерируют доход</b>. Грамотно подобранные облигации могут стать дополнительным источником дохода: даже скромный капитал способен давать ежемесячные выплаты, которые добавляются к пенсии.
+    `;
+  }
+
+  verdictEl.innerHTML = verdictHTML;
+}
+
+calcBtn.addEventListener('click', calculate);
+
+function resetCalc() {
+  salaryInput.value = '';
+  ageInput.value = '';
+  stageInput.value = '';
+  selectedGender = null;
+  displayMode = 'real';
+  document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.mode-tab[data-mode="real"]').classList.add('active');
+  document.getElementById('result').classList.remove('show');
+  calcBtn.disabled = true;
+  calcState = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
